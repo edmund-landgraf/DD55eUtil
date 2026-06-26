@@ -1,0 +1,308 @@
+USE [master]
+GO
+/****** Object:  Database [DD35Util]    Script Date: 6/25/2026 5:54:29 PM ******/
+CREATE DATABASE [DD35Util]
+ CONTAINMENT = NONE
+ ON  PRIMARY 
+( NAME = N'DD35Util', FILENAME = N'F:\Program Files\Microsoft SQL Server\MSSQL16.MSSQLSERVER\MSSQL\DATA\DD35Util.mdf' , SIZE = 8192KB , MAXSIZE = UNLIMITED, FILEGROWTH = 65536KB )
+ LOG ON 
+( NAME = N'DD35Util_log', FILENAME = N'F:\Program Files\Microsoft SQL Server\MSSQL16.MSSQLSERVER\MSSQL\DATA\DD35Util_log.ldf' , SIZE = 8192KB , MAXSIZE = 2048GB , FILEGROWTH = 65536KB )
+ WITH CATALOG_COLLATION = DATABASE_DEFAULT, LEDGER = OFF
+GO
+ALTER DATABASE [DD35Util] SET COMPATIBILITY_LEVEL = 160
+GO
+IF (1 = FULLTEXTSERVICEPROPERTY('IsFullTextInstalled'))
+begin
+EXEC [DD35Util].[dbo].[sp_fulltext_database] @action = 'enable'
+end
+GO
+ALTER DATABASE [DD35Util] SET ANSI_NULL_DEFAULT OFF 
+GO
+ALTER DATABASE [DD35Util] SET ANSI_NULLS OFF 
+GO
+ALTER DATABASE [DD35Util] SET ANSI_PADDING OFF 
+GO
+ALTER DATABASE [DD35Util] SET ANSI_WARNINGS OFF 
+GO
+ALTER DATABASE [DD35Util] SET ARITHABORT OFF 
+GO
+ALTER DATABASE [DD35Util] SET AUTO_CLOSE OFF 
+GO
+ALTER DATABASE [DD35Util] SET AUTO_SHRINK OFF 
+GO
+ALTER DATABASE [DD35Util] SET AUTO_UPDATE_STATISTICS ON 
+GO
+ALTER DATABASE [DD35Util] SET CURSOR_CLOSE_ON_COMMIT OFF 
+GO
+ALTER DATABASE [DD35Util] SET CURSOR_DEFAULT  GLOBAL 
+GO
+ALTER DATABASE [DD35Util] SET CONCAT_NULL_YIELDS_NULL OFF 
+GO
+ALTER DATABASE [DD35Util] SET NUMERIC_ROUNDABORT OFF 
+GO
+ALTER DATABASE [DD35Util] SET QUOTED_IDENTIFIER OFF 
+GO
+ALTER DATABASE [DD35Util] SET RECURSIVE_TRIGGERS OFF 
+GO
+ALTER DATABASE [DD35Util] SET  DISABLE_BROKER 
+GO
+ALTER DATABASE [DD35Util] SET AUTO_UPDATE_STATISTICS_ASYNC OFF 
+GO
+ALTER DATABASE [DD35Util] SET DATE_CORRELATION_OPTIMIZATION OFF 
+GO
+ALTER DATABASE [DD35Util] SET TRUSTWORTHY OFF 
+GO
+ALTER DATABASE [DD35Util] SET ALLOW_SNAPSHOT_ISOLATION OFF 
+GO
+ALTER DATABASE [DD35Util] SET PARAMETERIZATION SIMPLE 
+GO
+ALTER DATABASE [DD35Util] SET READ_COMMITTED_SNAPSHOT OFF 
+GO
+ALTER DATABASE [DD35Util] SET HONOR_BROKER_PRIORITY OFF 
+GO
+ALTER DATABASE [DD35Util] SET RECOVERY FULL 
+GO
+ALTER DATABASE [DD35Util] SET  MULTI_USER 
+GO
+ALTER DATABASE [DD35Util] SET PAGE_VERIFY CHECKSUM  
+GO
+ALTER DATABASE [DD35Util] SET DB_CHAINING OFF 
+GO
+ALTER DATABASE [DD35Util] SET FILESTREAM( NON_TRANSACTED_ACCESS = OFF ) 
+GO
+ALTER DATABASE [DD35Util] SET TARGET_RECOVERY_TIME = 60 SECONDS 
+GO
+ALTER DATABASE [DD35Util] SET DELAYED_DURABILITY = DISABLED 
+GO
+ALTER DATABASE [DD35Util] SET ACCELERATED_DATABASE_RECOVERY = OFF  
+GO
+ALTER DATABASE [DD35Util] SET QUERY_STORE = ON
+GO
+ALTER DATABASE [DD35Util] SET QUERY_STORE (OPERATION_MODE = READ_WRITE, CLEANUP_POLICY = (STALE_QUERY_THRESHOLD_DAYS = 30), DATA_FLUSH_INTERVAL_SECONDS = 900, INTERVAL_LENGTH_MINUTES = 60, MAX_STORAGE_SIZE_MB = 1000, QUERY_CAPTURE_MODE = AUTO, SIZE_BASED_CLEANUP_MODE = AUTO, MAX_PLANS_PER_QUERY = 200, WAIT_STATS_CAPTURE_MODE = ON)
+GO
+USE [DD35Util]
+GO
+/****** Object:  User [dd35util_api]    Script Date: 6/25/2026 5:54:29 PM ******/
+CREATE USER [dd35util_api] FOR LOGIN [dd35util_api] WITH DEFAULT_SCHEMA=[dbo]
+GO
+ALTER ROLE [db_datareader] ADD MEMBER [dd35util_api]
+GO
+/****** Object:  Schema [dd55e]    Script Date: 6/25/2026 5:54:29 PM ******/
+CREATE SCHEMA [dd55e]
+GO
+/****** Object:  Table [dbo].[dd35.Monsters]    Script Date: 6/25/2026 5:54:29 PM ******/
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+CREATE TABLE [dbo].[dd35.Monsters](
+	[Creature] [nvarchar](300) NOT NULL,
+	[Type] [nvarchar](100) NOT NULL,
+	[CR] [nvarchar](20) NOT NULL,
+	[Source] [nvarchar](max) NULL,
+	[URL] [nvarchar](max) NULL
+) ON [PRIMARY] TEXTIMAGE_ON [PRIMARY]
+GO
+/****** Object:  Table [dbo].[dd55e.CreatureAbilityScores]    Script Date: 6/25/2026 5:54:29 PM ******/
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+CREATE TABLE [dbo].[dd55e.CreatureAbilityScores](
+	[CreatureAbilityScoreId] [int] IDENTITY(1,1) NOT NULL,
+	[CreatureId] [int] NOT NULL,
+	[AbilityCode] [char](3) NOT NULL,
+	[Score] [int] NOT NULL,
+	[Modifier] [int] NOT NULL,
+	[SaveBonus] [int] NULL,
+ CONSTRAINT [PK_DDBCreatureAbilityScores] PRIMARY KEY CLUSTERED 
+(
+	[CreatureAbilityScoreId] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+) ON [PRIMARY]
+GO
+/****** Object:  Table [dbo].[dd55e.CreatureDefenses]    Script Date: 6/25/2026 5:54:29 PM ******/
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+CREATE TABLE [dbo].[dd55e.CreatureDefenses](
+	[CreatureDefenseId] [int] IDENTITY(1,1) NOT NULL,
+	[CreatureId] [int] NOT NULL,
+	[DefenseType] [nvarchar](50) NOT NULL,
+	[DefenseName] [nvarchar](100) NOT NULL,
+	[RawText] [nvarchar](500) NULL,
+ CONSTRAINT [PK_DDBCreatureDefenses] PRIMARY KEY CLUSTERED 
+(
+	[CreatureDefenseId] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+) ON [PRIMARY]
+GO
+/****** Object:  Table [dbo].[dd55e.CreatureFeatures]    Script Date: 6/25/2026 5:54:29 PM ******/
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+CREATE TABLE [dbo].[dd55e.CreatureFeatures](
+	[CreatureFeatureId] [int] IDENTITY(1,1) NOT NULL,
+	[CreatureId] [int] NOT NULL,
+	[SectionName] [nvarchar](100) NOT NULL,
+	[FeatureName] [nvarchar](200) NOT NULL,
+	[UsageText] [nvarchar](100) NULL,
+	[RechargeText] [nvarchar](100) NULL,
+	[FeatureText] [nvarchar](max) NOT NULL,
+	[SortOrder] [int] NOT NULL,
+ CONSTRAINT [PK_DDBCreatureFeatures] PRIMARY KEY CLUSTERED 
+(
+	[CreatureFeatureId] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+) ON [PRIMARY] TEXTIMAGE_ON [PRIMARY]
+GO
+/****** Object:  Table [dbo].[dd55e.CreatureLanguages]    Script Date: 6/25/2026 5:54:29 PM ******/
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+CREATE TABLE [dbo].[dd55e.CreatureLanguages](
+	[CreatureLanguageId] [int] IDENTITY(1,1) NOT NULL,
+	[CreatureId] [int] NOT NULL,
+	[LanguageName] [nvarchar](100) NOT NULL,
+	[RangeFeet] [int] NULL,
+	[RawText] [nvarchar](200) NOT NULL,
+ CONSTRAINT [PK_DDBCreatureLanguages] PRIMARY KEY CLUSTERED 
+(
+	[CreatureLanguageId] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+) ON [PRIMARY]
+GO
+/****** Object:  Table [dbo].[dd55e.Creatures]    Script Date: 6/25/2026 5:54:29 PM ******/
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+CREATE TABLE [dbo].[dd55e.Creatures](
+	[CreatureId] [int] IDENTITY(1,1) NOT NULL,
+	[SourceId] [int] NULL,
+	[SourceCreatureKey] [nvarchar](200) NULL,
+	[Name] [nvarchar](300) NOT NULL,
+	[Size] [nvarchar](50) NULL,
+	[CreatureType] [nvarchar](100) NULL,
+	[Alignment] [nvarchar](100) NULL,
+	[ArmorClass] [int] NULL,
+	[InitiativeBonus] [int] NULL,
+	[InitiativeScore] [int] NULL,
+	[HitPoints] [int] NULL,
+	[HitPointFormula] [nvarchar](100) NULL,
+	[SpeedText] [nvarchar](500) NULL,
+	[ChallengeRating] [nvarchar](20) NULL,
+	[Xp] [int] NULL,
+	[LairXp] [int] NULL,
+	[ProficiencyBonus] [int] NULL,
+	[SensesText] [nvarchar](1000) NULL,
+	[PassivePerception] [int] NULL,
+	[LanguagesText] [nvarchar](1000) NULL,
+	[SourceUrl] [nvarchar](1000) NULL,
+	[SourceSection] [nvarchar](200) NULL,
+	[RawStatBlockText] [nvarchar](max) NULL,
+	[ImportedAtUtc] [datetime2](0) NOT NULL,
+	[IsAnimal] [bit] NOT NULL,
+ CONSTRAINT [PK_DDBCreatures] PRIMARY KEY CLUSTERED 
+(
+	[CreatureId] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+) ON [PRIMARY] TEXTIMAGE_ON [PRIMARY]
+GO
+/****** Object:  Table [dbo].[dd55e.CreatureSenses]    Script Date: 6/25/2026 5:54:29 PM ******/
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+CREATE TABLE [dbo].[dd55e.CreatureSenses](
+	[CreatureSenseId] [int] IDENTITY(1,1) NOT NULL,
+	[CreatureId] [int] NOT NULL,
+	[SenseName] [nvarchar](100) NOT NULL,
+	[RangeFeet] [int] NULL,
+	[RawText] [nvarchar](200) NOT NULL,
+ CONSTRAINT [PK_DDBCreatureSenses] PRIMARY KEY CLUSTERED 
+(
+	[CreatureSenseId] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+) ON [PRIMARY]
+GO
+/****** Object:  Table [dbo].[dd55e.CreatureSkills]    Script Date: 6/25/2026 5:54:29 PM ******/
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+CREATE TABLE [dbo].[dd55e.CreatureSkills](
+	[CreatureSkillId] [int] IDENTITY(1,1) NOT NULL,
+	[CreatureId] [int] NOT NULL,
+	[SkillName] [nvarchar](100) NOT NULL,
+	[Bonus] [int] NOT NULL,
+ CONSTRAINT [PK_DDBCreatureSkills] PRIMARY KEY CLUSTERED 
+(
+	[CreatureSkillId] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+) ON [PRIMARY]
+GO
+/****** Object:  Table [dbo].[dd55e.CreatureSpeeds]    Script Date: 6/25/2026 5:54:29 PM ******/
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+CREATE TABLE [dbo].[dd55e.CreatureSpeeds](
+	[CreatureSpeedId] [int] IDENTITY(1,1) NOT NULL,
+	[CreatureId] [int] NOT NULL,
+	[SpeedType] [nvarchar](50) NOT NULL,
+	[DistanceFeet] [int] NULL,
+	[Qualifier] [nvarchar](100) NULL,
+	[RawText] [nvarchar](200) NOT NULL,
+ CONSTRAINT [PK_DDBCreatureSpeeds] PRIMARY KEY CLUSTERED 
+(
+	[CreatureSpeedId] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+) ON [PRIMARY]
+GO
+/****** Object:  Table [dbo].[dd55e.Sources]    Script Date: 6/25/2026 5:54:29 PM ******/
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+CREATE TABLE [dbo].[dd55e.Sources](
+	[SourceId] [int] IDENTITY(1,1) NOT NULL,
+	[SourceCode] [nvarchar](50) NOT NULL,
+	[SourceName] [nvarchar](200) NOT NULL,
+	[SourceUrl] [nvarchar](1000) NOT NULL,
+	[ImportedAtUtc] [datetime2](0) NOT NULL,
+ CONSTRAINT [PK_DDBSources] PRIMARY KEY CLUSTERED 
+(
+	[SourceId] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+) ON [PRIMARY]
+GO
+/****** Object:  Index [IX_DDBCreatureFeatures_CreatureId]    Script Date: 6/25/2026 5:54:29 PM ******/
+CREATE NONCLUSTERED INDEX [IX_DDBCreatureFeatures_CreatureId] ON [dbo].[dd55e.CreatureFeatures]
+(
+	[CreatureId] ASC,
+	[SortOrder] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, SORT_IN_TEMPDB = OFF, DROP_EXISTING = OFF, ONLINE = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+GO
+SET ANSI_PADDING ON
+GO
+/****** Object:  Index [IX_DDBCreatures_Name_Source]    Script Date: 6/25/2026 5:54:29 PM ******/
+CREATE NONCLUSTERED INDEX [IX_DDBCreatures_Name_Source] ON [dbo].[dd55e.Creatures]
+(
+	[Name] ASC,
+	[SourceId] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, SORT_IN_TEMPDB = OFF, DROP_EXISTING = OFF, ONLINE = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+GO
+ALTER TABLE [dbo].[dd55e.Creatures] ADD  CONSTRAINT [DF_DDBCreatures_ImportedAtUtc]  DEFAULT (sysutcdatetime()) FOR [ImportedAtUtc]
+GO
+ALTER TABLE [dbo].[dd55e.Creatures] ADD  CONSTRAINT [DF_dd55e_Creatures_IsAnimal]  DEFAULT ((0)) FOR [IsAnimal]
+GO
+ALTER TABLE [dbo].[dd55e.Sources] ADD  CONSTRAINT [DF_DDBSources_ImportedAtUtc]  DEFAULT (sysutcdatetime()) FOR [ImportedAtUtc]
+GO
+USE [master]
+GO
+ALTER DATABASE [DD35Util] SET  READ_WRITE 
+GO

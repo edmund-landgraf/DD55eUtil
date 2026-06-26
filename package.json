@@ -1,0 +1,19 @@
+{
+  "name": "dd55e-utils-api",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Express API for DD55e utility data.",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node --watch src/server.js"
+  },
+  "dependencies": {
+    "express": "^4.19.2",
+    "mssql": "^11.0.1",
+    "msnodesqlv8": "^4.4.0"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
