@@ -4,7 +4,7 @@ const connectionString =
   process.env.DB_CONNECTION_STRING ||
   [
     "Driver={SQL Server Native Client 11.0}",
-    `Server=${process.env.DB_SERVER || "DAEDALUS"}`,
+    `Server=${process.env.DB_SERVER || "localhost"}`,
     `Database=${process.env.DB_NAME || "DD35Util"}`,
     "Trusted_Connection=Yes",
     "Encrypt=no",

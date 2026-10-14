@@ -158,6 +158,95 @@ app.get("/api/creatures/:id(\\d+)/speeds", async (req, res, next) => {
   }
 });
 
+app.get(
+  ["/api/dd35/monsters", "/api/dd35.Monsters", "/api/monsters", "/api/monsters35"],
+  async (req, res, next) => {
+  try {
+    const limit = clamp(toInteger(req.query.take, 50), 1, 200);
+    const offset = Math.max(toInteger(req.query.skip, 0), 0);
+    const filters = [];
+    const inputs = [];
+
+    const q = toOptionalString(req.query.q) || toOptionalString(req.query.creature);
+    if (q) {
+      addLikeTokens(filters, inputs, "Creature", q);
+    }
+
+    const type = toOptionalString(req.query.type);
+    if (type) {
+      filters.push("Type = @type");
+      inputs.push({ name: "type", type: sql.NVarChar(100), value: type });
+    }
+
+    const cr = toOptionalString(req.query.cr);
+    if (cr) {
+      filters.push("CR = @cr");
+      inputs.push({ name: "cr", type: sql.NVarChar(20), value: cr });
+    }
+
+    const source = toOptionalString(req.query.source);
+    if (source) {
+      filters.push("Source LIKE @source");
+      inputs.push({ name: "source", type: sql.NVarChar(sql.MAX), value: `%${source}%` });
+    }
+
+    inputs.push({ name: "skip", type: sql.Int, value: offset });
+    inputs.push({ name: "take", type: sql.Int, value: limit });
+
+    const where = filters.length === 0 ? "" : `WHERE ${filters.join(" AND ")}`;
+    const rows = await query(
+      `
+      SELECT Creature, Type, CR, Source, URL
+      FROM dbo.[dd35.Monsters]
+      ${where}
+      ORDER BY Creature
+      OFFSET @skip ROWS FETCH NEXT @take ROWS ONLY;
+      `,
+      inputs
+    );
+
+    res.json({
+      skip: offset,
+      take: limit,
+      count: rows.length,
+      items: rows
+    });
+  } catch (error) {
+    next(error);
+  }
+});
+
+app.get(
+  ["/api/dd35/monsters/:creature", "/api/dd35.Monsters/:creature", "/api/monsters/:creature"],
+  async (req, res, next) => {
+  try {
+    const creatureName = toOptionalString(req.params.creature);
+    if (!creatureName) {
+      res.sendStatus(404);
+      return;
+    }
+
+    const monster = await querySingle(
+      `
+      SELECT Creature, Type, CR, Source, URL
+      FROM dbo.[dd35.Monsters]
+      WHERE Creature = @creature;
+      `,
+      [{ name: "creature", type: sql.NVarChar(300), value: creatureName }]
+    );
+
+    if (!monster) {
+      res.sendStatus(404);
+      return;
+    }
+
+    res.json(monster);
+  } catch (error) {
+    next(error);
+  }
+  }
+);
+
 app.use((err, _req, res, _next) => {
   console.error(err);
   res.status(500).json({
@@ -170,6 +259,19 @@ app.use((err, _req, res, _next) => {
 
 async function queryListByCreatureId(id, sqlText) {
   return query(sqlText, [{ name: "id", type: sql.Int, value: Number(id) }]);
+}
+
+function addLikeTokens(filters, inputs, column, value) {
+  const tokens = value.split(/\s+/).filter(Boolean);
+  tokens.forEach((token, index) => {
+    const name = `q${index}`;
+    filters.push(`${column} LIKE @${name}`);
+    inputs.push({ name, type: sql.NVarChar(300), value: `%${escapeLike(token)}%` });
+  });
+}
+
+function escapeLike(value) {
+  return value.replace(/[[%_]/g, (ch) => `[${ch}]`);
 }
 
 function clamp(value, min, max) {
@@ -211,6 +313,16 @@ function toOptionalBoolean(value) {
   return null;
 }
 
-app.listen(port, host, () => {
-  console.log(`DD55e API listening at http://${host}:${port}`);
-});
+const bindHosts =
+  host === "localhost" || host === "127.0.0.1" || host === "::1"
+    ? ["127.0.0.1", "::1"]
+    : [host];
+
+for (const bindHost of bindHosts) {
+  app.listen(port, bindHost, () => {
+    const shown = bindHost.includes(":") ? `[${bindHost}]` : bindHost;
+    console.log(`DD55e API listening at http://${shown}:${port}`);
+  }).on("error", (error) => {
+    console.error(`Failed to bind ${bindHost}:${port}: ${error.message}`);
+  });
+}
