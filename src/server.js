@@ -158,6 +158,57 @@ app.get("/api/creatures/:id(\\d+)/speeds", async (req, res, next) => {
   }
 });
 
+app.get("/api/monsters35", async (req, res, next) => {
+  try {
+    const limit = clamp(toInteger(req.query.take, 50), 1, 200);
+    const offset = Math.max(toInteger(req.query.skip, 0), 0);
+    const filters = [];
+    const inputs = [];
+
+    const creature = toOptionalString(req.query.creature);
+    if (creature) {
+      filters.push("[Creature] LIKE @creature");
+      inputs.push({ name: "creature", type: sql.NVarChar(300), value: `%${creature}%` });
+    }
+
+    const type = toOptionalString(req.query.type);
+    if (type) {
+      filters.push("[Type] LIKE @type");
+      inputs.push({ name: "type", type: sql.NVarChar(200), value: `%${type}%` });
+    }
+
+    const cr = toOptionalNumber(req.query.cr);
+    if (cr !== null) {
+      filters.push("[CR] = @cr");
+      inputs.push({ name: "cr", type: sql.Float, value: cr });
+    }
+
+    inputs.push({ name: "skip", type: sql.Int, value: offset });
+    inputs.push({ name: "take", type: sql.Int, value: limit });
+
+    const where = filters.length === 0 ? "" : `WHERE ${filters.join(" AND ")}`;
+    const rows = await query(
+      `
+      SELECT [Creature], [Type], [CR], [Source], [URL]
+      FROM dbo.[dd35.Monsters]
+      ${where}
+      ORDER BY [Creature]
+      OFFSET @skip ROWS FETCH NEXT @take ROWS ONLY;
+      `,
+      inputs
+    );
+
+    res.json({
+      skip: offset,
+      take: limit,
+      count: rows.length,
+      items: rows
+    });
+  } catch (error) {
+    next(error);
+  }
+});
+
 app.use((err, _req, res, _next) => {
   console.error(err);
   res.status(500).json({
@@ -209,6 +260,15 @@ function toOptionalBoolean(value) {
   }
 
   return null;
+}
+
+function toOptionalNumber(value) {
+  if (value === undefined || value === null || value === "") {
+    return null;
+  }
+
+  const parsed = Number(value);
+  return Number.isFinite(parsed) ? parsed : null;
 }
 
 app.listen(port, host, () => {
