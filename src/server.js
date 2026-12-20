@@ -174,8 +174,8 @@ app.get(
 
     const type = toOptionalString(req.query.type);
     if (type) {
-      filters.push("Type = @type");
-      inputs.push({ name: "type", type: sql.NVarChar(100), value: type });
+      filters.push("Type LIKE @type");
+      inputs.push({ name: "type", type: sql.NVarChar(200), value: `%${type}%` });
     }
 
     const cr = toOptionalString(req.query.cr);
